@@ -1,4 +1,4 @@
-/* НАЕБАЦИЯ v1.65. Исходная навигационная логика v1.58 сохранена. */
+/* НАЕБАЦИЯ v1.66. Исходная навигационная логика v1.58 сохранена. */
 // === КОНЕЦ БЛОКА 10 ===
 
 // === БЛОК 11: CONFIG ===
@@ -145,7 +145,7 @@ function exportNaebaciaBackup() {
     }
     // При переполнении localStorage сохраняем ещё и последнюю копию журнала из памяти.
     if (rtFlightLog) storage[FLIGHT_LOG_KEY]=JSON.stringify(rtFlightLog);
-    const obj={format:'naebacia-local-backup',version:1,appVersion:'1.65',
+    const obj={format:'naebacia-local-backup',version:1,appVersion:'1.66',
       exportedAt:new Date().toISOString(),storage};
     const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob);
@@ -464,6 +464,7 @@ function setActiveRegion(value){
   const instrumentRow=instrumentZones?.closest('.route-toggle');if(instrumentRow)instrumentRow.hidden=!isSasovo;
   const secRow=sectors?.closest('.route-toggle');if(secRow)secRow.hidden=!isKrasny;
   const areaHeading=document.getElementById('regionalAreasHeading');if(areaHeading)areaHeading.textContent=isSasovo?'Зоны Сасово':isKrasny?'Зоны и секторы':'Региональные зоны';
+  const areaBox=zones?.closest('.areas-box');if(areaBox)areaBox.hidden=!(isKrasny||isSasovo);
   const circBox=circle?.closest('.circle-box');if(circBox)circBox.hidden=!isKrasny;
   const status=document.getElementById('regionStatus');
   if(status)status.textContent=isSasovo?'Сасово 2: маршруты №453–462 и Пителино, пилотажные зоны №1–8, зоны полётов по приборам №9–14. Секторов и круга нет.':
@@ -1542,7 +1543,7 @@ function changeNavaidDirection(id,value){
   }
   navaidDirections[id]=value;
   const idx=PRESET.indexOf(a),label=document.getElementById('stationBrgLabel'+(idx+1));
-  if(label)label.textContent=(navaidIsVor(a)?(value==='to'?'Курс НА':'Радиал ОТ'):(value==='mps'?'МПС':'МПР'))+':';
+  if(label)label.textContent=(navaidIsVor(a)?'Радиал':(value==='mps'?'МПС':'МПР'))+':';
   const button=document.getElementById('navaidMode'+(idx+1));
   if(button){button.textContent=navaidIsVor(a)?(value==='to'?'НА':'ОТ'):(value==='mps'?'МПС':'МПР');
     button.setAttribute('aria-label','Режим '+button.textContent+'. Нажмите для смены направления');}
@@ -1600,7 +1601,7 @@ function syncWorkingNavaids(keepInputs=true){
     }
     const mode=stationDirection(a);
     const direction='<button type="button" class="navaid-cycle-button" id="navaidMode'+num+'" aria-label="Режим направления. Нажмите для смены" title="Переключить направление одним нажатием" onclick="toggleNavaidDirection(\''+a.id+'\')">'+(vor?(mode==='to'?'НА':'ОТ'):(mode==='mps'?'МПС':'МПР'))+'</button>';
-    const input='<div class="row"><label id="stationBrgLabel'+num+'">'+(vor?(mode==='to'?'Курс НА':'Радиал ОТ'):(mode==='mps'?'МПС':'МПР'))+':</label> <input id="brg'+num+'" value="'+safeText(previous.brg||'')+'" placeholder="—" inputmode="numeric" oninput="preview()"> ° '+direction+'</div>';
+    const input='<div class="row"><label id="stationBrgLabel'+num+'">'+(vor?'Радиал':(mode==='mps'?'МПС':'МПР'))+':</label> <input id="brg'+num+'" value="'+safeText(previous.brg||'')+'" placeholder="—" inputmode="numeric" oninput="preview()"> ° '+direction+'</div>';
     const unit=navaidDistanceUnits[a.id]||'km';
     const dme=vor&&a.sourceType!=='DVOR'?'<div class="row"><label>Дальность:</label> <input id="vorDist'+num+'" value="'+safeText(previous.dist||'')+'" placeholder="—" inputmode="decimal" oninput="preview()"> <button type="button" class="navaid-cycle-button" id="navaidUnit'+num+'" aria-label="Единицы дальности. Нажмите для переключения" title="км / морские мили — одним нажатием" onclick="toggleNavaidDistanceUnit(\''+a.id+'\')">'+(unit==='nm'?'NM':'км')+'</button></div>':'';
     return '<div class="oprs navaid-work-block'+(vor?' vor':'')+'" id="block'+num+'">'+title+input+dme+'<div class="calc-line" id="calc'+num+'"></div></div>';
@@ -1783,6 +1784,7 @@ function buildRouteSegmentPopup(routeKey, idx) {
   const zmpu = norm360(trueBearing(A, B) - decl);
 
   let html = '<b>' + route.name + '</b><br>';
+  if(Number.isFinite(route.altitudeFt))html += '<small>Учебная высота по таблице: '+route.altitudeFt+' ft</small><br>';
   html += A.name + ' → ' + B.name + '<br>';
   html += 'Длина участка: <b>' + segLen.toFixed(2) + ' км</b><br>';
   html += '<b>ЗМПУ:</b> <span style="color:#2a7"><b>' + zmpu.toFixed(0) + '°</b></span>';
@@ -1830,6 +1832,7 @@ function buildRoutePointPopup(routeKey, idx, allIndices) {
   const pt = route.points[idx];
 
   let html = '<b>' + route.name + '</b><br>';
+  if(Number.isFinite(route.altitudeFt))html += '<small>Учебная высота по таблице: '+route.altitudeFt+' ft</small><br>';
   html += 'Точка ' + (idx + 1) + ': <b>' + pt.name + '</b>';
 
   if (allIndices && allIndices.length > 1) {
@@ -2343,7 +2346,7 @@ function preview(){
     const v=input.value.trim(), num=Number(v.replace(',','.'));
     if(!v||!Number.isFinite(num)){el.innerHTML='';return;}
     const ips=stationBearingFromInput(a,num);
-    const mode=stationDirection(a);const label=navaidIsVor(a)?(mode==='to'?'Курс НА':'Радиал ОТ'):(mode==='mps'?'МПС':'МПР');
+    const mode=stationDirection(a);const label=navaidIsVor(a)?'Радиал':(mode==='mps'?'МПС':'МПР');
     el.innerHTML=label+' '+num.toFixed(0)+'° → <b>ИПС '+ips.toFixed(0)+'°</b>';
   });
 }
@@ -2867,10 +2870,23 @@ async function naebaciaCopyPopupCoords(lat,lon) {
     showMapContextNotice('Координаты скопированы: '+txt);
   } catch(e) { prompt('Скопируйте координаты:',txt); }
 }
-// v1.65: две независимые draggable-точки, мультитач через отдельные pointerId.
+// v1.66: две независимые draggable-точки, мультитач через отдельные pointerId.
 let rulerActive=false,rulerPoints=null,rulerMarkers=[],rulerLine=null;
 let rulerUnit='km',rulerAngleMode='mag',rulerReversed=false;
 const rulerPointers=new Map();
+let rulerPriorInteractions=null;
+function rulerLockMapGestures(){
+  if(rulerPriorInteractions)return;
+  rulerPriorInteractions={dragging:map.dragging.enabled(),touchZoom:!!map.touchZoom?.enabled()};
+  map.dragging.disable();
+  if(map.touchZoom)map.touchZoom.disable();
+}
+function rulerUnlockMapGestures(){
+  const old=rulerPriorInteractions;rulerPriorInteractions=null;
+  if(!old)return;
+  if(old.dragging)map.dragging.enable();
+  if(old.touchZoom&&map.touchZoom)map.touchZoom.enable();
+}
 
 // Перемещаем только плашку линейки, за выделенный заголовок.
 // Каждое касание отслеживается по pointerId, чтобы не мешать мультитачу маркеров А/Б.
@@ -2923,7 +2939,7 @@ function toggleRuler(force){
   const widget=document.getElementById('rulerReadout');if(widget)widget.hidden=!enable;
   if(enable)initRulerWindowDrag();
   if(!enable){
-    rulerPointers.clear();map.dragging.enable();
+    rulerPointers.clear();rulerUnlockMapGestures();
     rulerMarkers.forEach(m=>map.removeLayer(m));rulerMarkers=[];
     if(rulerLine){map.removeLayer(rulerLine);rulerLine=null;}
     return;
@@ -2940,12 +2956,19 @@ function toggleRuler(force){
     rulerMarkers.push(m);
     const el=m.getElement();if(!el)continue;
     el.style.touchAction='none';
+    // Leaflet listens for touchstart on its map container. Stop that event on
+    // both draggable handles so a two-finger gesture cannot start touchZoom.
+    for(const evName of ['touchstart','touchmove'])el.addEventListener(evName,e=>{
+      if(e.cancelable)e.preventDefault();
+      e.stopPropagation();
+    },{passive:false});
     el.addEventListener('pointerdown',e=>{
       if(e.button!==0&&e.pointerType==='mouse')return;
       e.preventDefault();e.stopPropagation();
+      if(rulerPointers.has(e.pointerId))return;
+      rulerLockMapGestures();
       rulerPointers.set(e.pointerId,i);
       el.setPointerCapture?.(e.pointerId);
-      map.dragging.disable();
     });
     el.addEventListener('pointermove',e=>{
       if(rulerPointers.get(e.pointerId)!==i)return;
@@ -2956,7 +2979,7 @@ function toggleRuler(force){
     const stop=e=>{
       if(!rulerPointers.has(e.pointerId))return;
       rulerPointers.delete(e.pointerId);e.stopPropagation();
-      if(!rulerPointers.size)map.dragging.enable();
+      if(!rulerPointers.size)rulerUnlockMapGestures();
     };
     el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);
   }
@@ -4413,7 +4436,7 @@ function flightLogExportObject() {
   const toIso = t => Number.isFinite(Number(t)) ? new Date(Number(t)).toISOString() : null;
   return {
     format: 'naebacia-flight-log',
-    version: 3, appVersion: '1.65',
+    version: 3, appVersion: '1.66',
     source: 'browser-geolocation',
     createdAt: toIso(rtFlightLog.createdAt),
     exportedAt: new Date().toISOString(),
@@ -4993,7 +5016,7 @@ function calculate() {
     const dist=vor&&distInput?stationDistanceKm(a,i):null;
     sources.push({idx:i,type:vor?'VOR':'NDB',name:a.name,
       data:{lat:a.lat,lon:a.lon},ips:stationBearingFromInput(a,value),
-      inputLabel:(vor?(stationDirection(a)==='to'?'Курс НА ':'Радиал ОТ '):(stationDirection(a)==='mps'?'МПС ':'МПР '))+value.toFixed(0)+'°',color:a.color||'#2473b6',dist});
+      inputLabel:(vor?'Радиал ':(stationDirection(a)==='mps'?'МПС ':'МПР '))+value.toFixed(0)+'°',color:a.color||'#2473b6',dist});
   });
 
   const resultEl = document.getElementById('result');
@@ -5195,6 +5218,48 @@ function setSimTarget(which,raw){
 }
 function stepSimHeading(step){setSimTarget('heading',norm360(simTargetHeading+step));}
 function stepSimSpeed(step){setSimTarget('speed',simClamp(simTargetSpeed+step,0,400));}
+// Touch/pointer hold for ± SIM controls: no long-press text selection.
+let simHoldState=null;
+function stopSimButtonHold(){
+  if(!simHoldState)return;
+  clearTimeout(simHoldState.delay);clearInterval(simHoldState.interval);
+  simHoldState=null;
+}
+function initSimHoldButtons(){
+  const root=document.getElementById('simControls');if(!root)return;
+  root.querySelectorAll('button[data-sim-axis][data-sim-step]').forEach(btn=>{
+    const axis=btn.dataset.simAxis,step=Number(btn.dataset.simStep);
+    if(!['heading','speed'].includes(axis)||!Number.isFinite(step))return;
+    const once=()=>axis==='heading'?stepSimHeading(step):stepSimSpeed(step);
+    btn.addEventListener('contextmenu',e=>e.preventDefault());
+    btn.addEventListener('selectstart',e=>e.preventDefault());
+    btn.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      e.preventDefault();
+      stopSimButtonHold();
+      const state={id:e.pointerId,button:btn,start:Date.now(),delay:null,interval:null};
+      simHoldState=state;
+      try{btn.setPointerCapture(e.pointerId)}catch(_){}
+      once();
+      state.delay=setTimeout(()=>{
+        if(simHoldState!==state)return;
+        state.interval=setInterval(()=>{
+          if(simHoldState!==state)return;
+          const mult=Date.now()-state.start>=2500?3:1;
+          if(axis==='heading')stepSimHeading(step*mult);
+          else stepSimSpeed(step*mult);
+        },100);
+      },400);
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,e=>{
+      if(simHoldState?.id===e.pointerId)stopSimButtonHold();
+    });
+    btn.addEventListener('click',e=>{if(e.detail===0)once();else e.preventDefault();});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSimButtonHold()});
+  window.addEventListener('blur',stopSimButtonHold);
+}
+
 function editSimHeading(){
   const button=document.getElementById('simHeadingRead'),editor=document.getElementById('simHeadingEditor');
   if(!button||!editor)return;
@@ -5421,6 +5486,7 @@ setInterval(() => {
 loadMagneticDeclination();
 loadPreset();
 loadSimPreferences();
+initSimHoldButtons();
 updateAircraftSkinUI();
 loadTrack();
 loadTrackGps();

@@ -126,7 +126,9 @@
   .navaid-refresh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
   .navaid-refresh-actions button{flex:1 1 125px;min-height:42px;}
 
-/* v1.65: измеритель и управление картой */
+/* v1.66: скрытые региональные строки никогда не рисуем поверх чужого региона */
+[hidden] {display:none!important;}
+/* v1.66: измеритель и управление картой */
 #recenterAircraftBtn{position:fixed;right:14px;bottom:92px;z-index:690;border:1px solid #aab5bc;border-radius:13px;background:#fff;color:#174c6b;padding:9px 12px;min-width:44px;min-height:44px;box-shadow:0 2px 9px #0003;font-size:21px;cursor:pointer}
 #rulerReadout:not([hidden]){position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:850;max-width:calc(100vw - 25px);display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;border-radius:11px;background:rgba(21,35,49,.94);color:white;padding:7px;box-shadow:0 3px 16px #0006}
 #rulerReadout button{background:#fff;color:#173a51;border:0;border-radius:7px;padding:7px 9px;min-height:35px;cursor:pointer;font-weight:700}
@@ -139,7 +141,7 @@
 .navaid-compact-select{width:auto!important;min-width:53px;max-width:82px;padding:5px!important;font-size:12px!important;vertical-align:middle}
 @media(max-width:450px){#rulerReadout{top:58px!important}#recenterAircraftBtn{right:11px;bottom:75px}}
 
-/* v1.65: окно линейки можно перемещать за заголовок, не затрагивая кнопки */
+/* v1.66: окно линейки можно перемещать за заголовок, не затрагивая кнопки */
 #rulerReadout .ruler-drag-handle{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:5px 9px;border:1px dashed #a3bdcb;border-radius:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #rulerReadout .ruler-drag-handle:active{cursor:grabbing}
 #rulerReadout.ruler-custom-position{transform:none!important;top:var(--ruler-top)!important;left:var(--ruler-left)!important}
@@ -150,6 +152,10 @@
 
 <!-- === БЛОК 2: STYLE: БАЗА === -->
 <style>
+.naebacia-help-menu{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0;}
+.naebacia-help-menu button{min-height:38px;border:1px solid #8da7b7;border-radius:8px;padding:8px;background:#eef5f9;color:#163447;}
+.naebacia-help-menu button:disabled{opacity:.55;}
+
   html, body { margin:0; height:100%; font-family: sans-serif; overflow:hidden; }
   #map { height:100%; width:100%; }
 
@@ -561,7 +567,7 @@
 </style>
 
 
-<!-- === НАЕБАЦИЯ 1.65: шапка, темы, следование, HSI === -->
+<!-- === НАЕБАЦИЯ 1.66: шапка, темы, следование, HSI === -->
 <style>
   #panel {position:absolute;}
   .menu-brand {position:absolute;top:16px;left:67px;right:12px;line-height:27px;
@@ -610,7 +616,7 @@
     --naeb-selected:#603f80;--naeb-result:#2c234e;--naeb-tab:#351f59;}
   html[data-theme=night] #map .leaflet-tile-pane {filter:brightness(.60) contrast(.97) saturate(.76);}
   html[data-theme=glam] #map .leaflet-tile-pane {filter:saturate(.83) sepia(.11);}
-  html[data-theme=lsd] #map .leaflet-tile-pane {filter:saturate(1.65) contrast(1.12);}
+  html[data-theme=lsd] #map .leaflet-tile-pane {filter:saturate(1.66) contrast(1.12);}
   html[data-theme]:not([data-theme=day]) #panel,
   html[data-theme]:not([data-theme=day]) #hudSettings,
   html[data-theme]:not([data-theme=day]) #installHelpDialog,
@@ -856,6 +862,9 @@
   #simHeadingEditor {min-width:0;flex:1;width:65px;height:43px;box-sizing:border-box;
     border:2px solid #e3aed5;border-radius:8px;text-align:center;font:700 20px sans-serif;
     background:#fff;color:#142536;}
+  #simControls .sim-control-group>button[data-sim-axis]{touch-action:none!important;
+    user-select:none!important;-webkit-user-select:none!important;
+    -webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;}
   #simControls button:active {filter:brightness(1.35);}
   body.sim-controls-visible #hudContainer {bottom:calc(96px + env(safe-area-inset-bottom,0px));}
   body.sim-controls-visible #hudSettings {bottom:calc(175px + env(safe-area-inset-bottom,0px));}
@@ -928,13 +937,18 @@
 
 <!-- === БЛОК 6: BODY: КНОПКА МЕНЮ === -->
 <button id="toggleBtn" onclick="togglePanel()" aria-label="Открыть или закрыть меню">☰</button>
-<button id="infoBtn" type="button" onclick="openInstallHelp()" title="Как установить НАЕБАЦИЮ" aria-label="Как установить приложение" aria-haspopup="dialog" aria-expanded="false" hidden>ⓘ</button>
+<button id="infoBtn" type="button" onclick="openInstallHelp()" title="Справка НАЕБАЦИИ" aria-label="Справка и установка" aria-haspopup="dialog" aria-expanded="false" hidden>ⓘ</button>
 <button id="simControlBtn" type="button" onclick="openSimSettings()" title="Настройки симулятора" aria-label="Открыть настройки симулятора" hidden>🎛</button>
 <button id="nightQuickBtn" type="button" onclick="toggleQuickNightTheme()" aria-label="Переключить ночной режим" title="Ночной режим" hidden>🌙</button>
 <span id="gpsQualityBadge" class="gps-quality-badge" role="status" aria-live="polite" hidden aria-label="GPS" title="GPS">🛰</span>
 <div id="installHelpOverlay" hidden onclick="if(event.target===this)closeInstallHelp()">
   <section id="installHelpDialog" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
-    <div class="install-help-title"><h2 id="installHelpTitle">Как установить НАЕБАЦИЮ</h2><button id="installHelpClose" type="button" onclick="closeInstallHelp()" aria-label="Закрыть инструкцию">×</button></div>
+    <div class="install-help-title"><h2 id="installHelpTitle">Справка НАЕБАЦИИ</h2><button id="installHelpClose" type="button" onclick="closeInstallHelp()" aria-label="Закрыть инструкцию">×</button></div>
+    <div class="naebacia-help-menu" role="group" aria-label="Разделы справки">
+      <button type="button" disabled title="Полная книга готовится отдельно">📖 Как пользоваться · скоро</button>
+      <button type="button" onclick="document.getElementById('installGuideContents').hidden=false;document.getElementById('installGuideContents').scrollIntoView({block:'nearest'});">📲 Как установить</button>
+    </div>
+    <div id="installGuideContents">
     <button id="installForMeBtn" type="button" onclick="naebaciaInstallForMe()">Сделать это за меня</button>
     <p id="installQuickStatus" role="status" aria-live="polite">Нажми кнопку: если браузер поддерживает установку, он попросит подтверждение.</p>
     <h3>Android · Chrome</h3>
@@ -956,6 +970,7 @@
     </div>
     <p style="font-size:12px">Восстановление заменяет совпадающие сохранённые данные. Сначала сделайте текущую копию. Сам ZIP приложения не содержит ваших полётов.</p>
     <p id="backupStatus" role="status" aria-live="polite"></p>
+  </div>
   </section>
 </div>
 <div id="navaidRefreshOverlay" hidden>
@@ -1009,7 +1024,7 @@
 
 <!-- === БЛОК 8: BODY: ПАНЕЛЬ === -->
 <div id="panel">
-  <div id="menuBrand" class="menu-brand" aria-label="НАЕБАЦИЯ, версия 1.65"><span class="menu-app-name">НАЕБАЦИЯ 🎮</span><span class="menu-app-meta">v1.65</span></div>
+  <div id="menuBrand" class="menu-brand" aria-label="НАЕБАЦИЯ, версия 1.66"><span class="menu-app-name">НАЕБАЦИЯ ❄️</span><span class="menu-app-meta">v1.66</span></div>
   <div class="tabs">
     <button class="tab-btn active" id="tabBtnPlace" onclick="switchTab('place')">📍 Место</button>
     <button class="tab-btn" id="tabBtnNav" onclick="switchTab('nav')">🧭 Навигация</button>
@@ -1344,26 +1359,6 @@
       </div>
     </div>
 
-    <div class="oprs">
-      <b>📡 Маршрутные НРТС (ENR 4.1)</b>
-      <label class="route-toggle"><input type="checkbox" id="toggleCatalogNavaids" onchange="setCatalogMapVisible(this.checked)" checked> Показывать NDB/VOR на карте</label>
-      <div id="navaidMapHint" class="hint">Приблизьте карту, чтобы увидеть маяки в видимой области.</div>
-    </div>
-    <div class="oprs routes-box"><b>Мои маршруты</b><div id="userRouteLayerToggles" class="hint">Своих маршрутов пока нет</div></div>
-
-    <div class="oprs rt-box">
-      <b>GPS-высота</b>
-      <div class="route-toggle">
-        <input type="checkbox" id="toggleAltitudeColors" onchange="toggleAltitudeView()">
-        <label for="toggleAltitudeColors">Окрашивать GPS-трек по высоте</label>
-      </div>
-      <div id="altitudeLegend">
-        <div class="altitude-gradient"></div>
-        <div class="altitude-legend-labels"><span>Ниже</span><span>Выше</span></div>
-        <div class="hint">Относительные высоты одного трека; без GPS-высоты — серый участок.</div>
-      </div>
-    </div>
-
     <div class="oprs circle-box">
       <b>Круг полётов</b>
       <div class="route-toggle">
@@ -1391,6 +1386,26 @@
       </div>
     </div>
 
+
+    <div class="oprs">
+      <b>📡 Маршрутные НРТС (ENR 4.1)</b>
+      <label class="route-toggle"><input type="checkbox" id="toggleCatalogNavaids" onchange="setCatalogMapVisible(this.checked)" checked> Показывать NDB/VOR на карте</label>
+      <div id="navaidMapHint" class="hint">Приблизьте карту, чтобы увидеть маяки в видимой области.</div>
+    </div>
+    <div class="oprs routes-box"><b>Мои маршруты</b><div id="userRouteLayerToggles" class="hint">Своих маршрутов пока нет</div></div>
+
+    <div class="oprs rt-box">
+      <b>GPS-высота</b>
+      <div class="route-toggle">
+        <input type="checkbox" id="toggleAltitudeColors" onchange="toggleAltitudeView()">
+        <label for="toggleAltitudeColors">Окрашивать GPS-трек по высоте</label>
+      </div>
+      <div id="altitudeLegend">
+        <div class="altitude-gradient"></div>
+        <div class="altitude-legend-labels"><span>Ниже</span><span>Выше</span></div>
+        <div class="hint">Относительные высоты одного трека; без GPS-высоты — серый участок.</div>
+      </div>
+    </div>
 
     <div class="oprs">
       <b>Расположение меню</b>
@@ -1471,17 +1486,17 @@
 
 <div id="simControls" hidden aria-label="Управление симулятором">
   <div class="sim-control-group" role="group" aria-label="Истинная воздушная скорость симулятора">
-    <button type="button" onclick="stepSimSpeed(-10)" aria-label="TAS минус 10 километров в час">−</button>
+    <button type="button" data-sim-axis="speed" data-sim-step="-10" style="touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="TAS минус 10 километров в час">−</button>
     <span id="simSpeedRead" aria-live="off">TAS 160 км/ч</span>
-    <button type="button" onclick="stepSimSpeed(10)" aria-label="TAS плюс 10 километров в час">+</button>
+    <button type="button" data-sim-axis="speed" data-sim-step="10" style="touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="TAS плюс 10 километров в час">+</button>
   </div>
   <div class="sim-control-group" role="group" aria-label="Курс симулятора">
-    <button type="button" onclick="stepSimHeading(-1)" aria-label="Курс минус один градус">−</button>
+    <button type="button" data-sim-axis="heading" data-sim-step="-1" style="touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="Курс минус один градус">−</button>
     <button type="button" id="simHeadingRead" onclick="editSimHeading()" aria-label="Ввести курс" title="Нажмите, чтобы ввести новый курс">090°</button>
     <input id="simHeadingEditor" type="text" inputmode="numeric" enterkeyhint="done" maxlength="3" value="90" hidden
       onkeydown="if(event.key==='Enter'){event.preventDefault();finishSimHeading();}else if(event.key==='Escape'){event.preventDefault();finishSimHeading(true)}"
       onblur="finishSimHeading()" aria-label="Новый курс 0–359 градусов">
-    <button type="button" onclick="stepSimHeading(1)" aria-label="Курс плюс один градус">+</button>
+    <button type="button" data-sim-axis="heading" data-sim-step="1" style="touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="Курс плюс один градус">+</button>
   </div>
 </div>
 <!-- === БЛОК 8-B: ПЛАНОВЫЙ НАВИГАЦИОННЫЙ ИНДИКАТОР === -->
@@ -1537,7 +1552,7 @@
 
 <!-- === БЛОК 10: SCRIPT: ПОДКЛЮЧЕНИЯ И АВАРИЙНЫЙ ЗАПУСК === -->
 <!-- Профиль Красного Кута продублирован как резерв: при 404 приложение запускается. -->
-<script id="naebaciaEmbeddedProfile" type="application/json">{"id":"krasny-kut","name":"Красный Кут","status":"aip-excerpt-supplied-not-current-verified","dataNotice":"Точки КТА, ДПРМ и БПРМ по присланным выдержкам АИП УВСК AD 2.2/2.19. Остальные учебные маршруты, точки, зоны и маяки остаются историческими. Действующий AIRAC/NOTAM не проверен; не использовать как основной источник навигации.","revision":"2026-11-22-v1.63-aip-data-fix","magneticDeclinationDeg":11,"airfield":{"name":"Красный Кут","kta":{"lat":50.960555556,"lon":46.945555556},"dprm":{"lat":50.927333333,"lon":46.919},"initialCenter":[51.1,46.7],"initialZoom":10,"radio":{"tower":{"name":"Красный Кут Вышка","frequencyMHz":127.8,"display":"127.800 МГц","verification":"tower-confirmed-secondary-source"},"atis":{"name":"Красный Кут АТИС","frequencyMHz":122.7,"display":"122.700 МГц","verification":"provided-by-user-unverified"}},"referencePoint":{"lat":50.960555556,"lon":46.945555556},"elevationM":59,"icao":"UWSK","coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2024,"annualChangeMinutesEast":5.5,"note":"Справочное значение АИП. В приложении не применяется автоматически."}},"stations":[{"name":"Красный Кут ДПРМ (БФ)","lat":50.927333333,"lon":46.919,"freq":"1155 кГц","type":"NDB","color":"blue","ident":"БФ"},{"name":"Ямское","lat":50.9683333,"lon":47.2205556,"freq":"1245 кГц","type":"NDB","color":"red"},{"name":"Комсомольское","lat":50.8,"lon":47.0477778,"freq":"310 кГц","type":"NDB","color":"orange"},{"name":"Красноармейск","lat":51.0313889,"lon":45.6444444,"freq":"932 кГц","type":"NDB","color":"green"},{"name":"Гагарин VOR/DME (RK)","lat":51.710472222,"lon":46.184805556,"freq":"113.0 МГц","type":"VOR","color":"purple","ident":"РК / RK"}],"vorIndex":4,"routes":{"A4":{"name":"А4","color":"#c80","points":[{"name":"Комсомольское (ДПРМ)","lat":50.8,"lon":47.0477778},{"name":"Луговское","lat":50.6327778,"lon":46.4763889},{"name":"Орошаемый","lat":50.5527778,"lon":47.165},{"name":"Мироновка","lat":50.7518,"lon":47.4532},{"name":"Комсомольское (ДПРМ)","lat":50.8,"lon":47.0477778}]},"A5":{"name":"А5","color":"#08c","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"н.п. Ямское (ОПРС)","lat":50.9683333,"lon":47.2205556},{"name":"н.п. Трудовик","lat":50.7777778,"lon":47.7116667},{"name":"н.п. Орлов Гай","lat":50.9305556,"lon":48.1902778},{"name":"н.п. Солнечный","lat":51.1727778,"lon":47.925},{"name":"н.п. Ямское (ОПРС)","lat":50.9683333,"lon":47.2205556},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"LOCAL":{"name":"Местный","color":"#a0a","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"Ямское ОПРС","lat":50.9683333,"lon":47.2205556},{"name":"Новотулка","lat":50.83275914828956,"lon":47.5577480772517},{"name":"Мироновка","lat":50.7518,"lon":47.4532},{"name":"Комсомольское","lat":50.8,"lon":47.0477778},{"name":"Дьяковка","lat":50.72059455885705,"lon":46.78232837723893},{"name":"Кирово","lat":50.80502894486692,"lon":46.70056913229126},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"GAGARIN_FWD":{"name":"Гагарин (туда)","color":"#e33","points":[{"name":"UWSK (ДПРМ)","lat":50.9273333,"lon":46.919},{"name":"тр. Зорино","lat":51.1167,"lon":46.9667},{"name":"Мечетное","lat":51.4333,"lon":47.0167},{"name":"OKLAL","lat":51.7988,"lon":46.9272},{"name":"MAKEM","lat":51.8145,"lon":46.397},{"name":"UWSG (Гагарин)","lat":51.7127778,"lon":46.1711111}]},"GAGARIN_BACK":{"name":"Гагарин (обратно)","color":"#e6a","points":[{"name":"UWSG (Гагарин)","lat":51.7127778,"lon":46.1711111},{"name":"MAKEM","lat":51.8145,"lon":46.397},{"name":"OKLAL","lat":51.7988,"lon":46.9272},{"name":"Мечетное","lat":51.4333,"lon":47.0167},{"name":"тр. Зорино","lat":51.1167,"lon":46.9667},{"name":"UWSK (ДПРМ)","lat":50.9273333,"lon":46.919}]}},"zones":[{"id":"ПЗ №1","name":"пруд Орлов","lat":51.08667,"lon":47.055,"zmpu":17,"s":16},{"id":"ПЗ №2","name":"с.з. н.п. Рудня 2 км","lat":51.01667,"lon":47.07167,"zmpu":44,"s":11},{"id":"ПЗ №3","name":"юж. развилки ж.д. 3 км","lat":50.90167,"lon":46.98833,"zmpu":145,"s":7},{"id":"ПЗ №4","name":"н.п. Усатово","lat":50.8,"lon":46.9,"zmpu":179,"s":18},{"id":"ПЗ №5","name":"юж. н.п. Чкалово","lat":50.6705,"lon":47.04,"zmpu":157,"s":33},{"id":"ПЗ №6","name":"с.в. ж/д ст. Тимофеево","lat":50.825,"lon":47.06667,"zmpu":139,"s":17},{"id":"ПЗ №7","name":"н.п. Журавлевка","lat":50.88333,"lon":47.16667,"zmpu":108,"s":18},{"id":"ПЗ №8","name":"н.п. Первое Мая","lat":50.86667,"lon":47.33333,"zmpu":100,"s":29},{"id":"ПЗ №9","name":"с.з. н.п. Придорожное","lat":51.02,"lon":47.23333,"zmpu":61,"s":21}],"sectors":[{"id":"ЗПП №1","name":"н.п. Мухино","lat":51.05833,"lon":46.905,"zmpu":345,"s":16},{"id":"ЗПП №2","name":"н.п. Первомайское","lat":50.93333,"lon":46.7,"zmpu":262,"s":15},{"id":"ЗПП №3","name":"н.п. Лепехинка","lat":50.675,"lon":46.87333,"zmpu":176,"s":29},{"id":"ЗПП №4","name":"н.п. Доронкин","lat":50.71667,"lon":47.23333,"zmpu":125,"s":32},{"id":"ЗПП №5","name":"пр. Таловский","lat":50.93333,"lon":47.5,"zmpu":78,"s":41},{"id":"ЗПП №6","name":"пр. Новый","lat":51.09167,"lon":47.4,"zmpu":50,"s":38}],"circleModel":"krasny-kut-v1.58","airfields":[{"id":"uwsk","name":"Красный Кут","icao":"UWSK","referencePoint":{"lat":50.960555556,"lon":46.945555556},"showOnMap":true,"showInPlace":false,"symbol":"red-star","radio":{"tower":{"name":"Красный Кут Вышка","frequencyMHz":127.8,"display":"127.800 МГц","verification":"tower-confirmed-secondary-source"},"atis":{"name":"Красный Кут АТИС","frequencyMHz":122.7,"display":"122.700 МГц","verification":"provided-by-user-unverified"}},"notice":"Справочные данные: КТА и частоты уточняйте по действующему АИП/NOTAM.","elevationM":59,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2024,"annualChangeMinutesEast":5.5,"note":"Справочное значение АИП. В приложении не применяется автоматически."}},{"id":"gagarin","name":"Саратов (Гагарин)","icao":"UWSG","referencePoint":{"lat":51.712777778,"lon":46.171111111},"showOnMap":false,"showInPlace":false,"elevationM":32,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2023,"annualChangeMinutesEast":5.8,"note":"Справочное значение АИП. В приложении не применяется автоматически."}}],"navigationAids":[{"id":"krasny-kut-station-1","name":"Красный Кут ДПРМ (БФ)","type":"NDB","lat":50.927333333,"lon":46.919,"frequency":"1155 кГц","showOnMap":false,"showInPlace":true,"ident":"БФ","role":"DPRM","frequencyKHz":1155,"source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","coordinateSystem":"ПЗ-90.11","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"krasny-kut-station-2","name":"Ямское","type":"NDB","lat":50.9683333,"lon":47.2205556,"frequency":"1245 кГц","showOnMap":false,"showInPlace":true},{"id":"krasny-kut-station-3","name":"Комсомольское","type":"NDB","lat":50.8,"lon":47.0477778,"frequency":"310 кГц","showOnMap":false,"showInPlace":true},{"id":"krasny-kut-station-4","name":"Красноармейск","type":"NDB","lat":51.0313889,"lon":45.6444444,"frequency":"932 кГц","showOnMap":false,"showInPlace":true},{"id":"krasny-kut-station-5","name":"Гагарин DVOR/DME (RK)","type":"VOR/DME","lat":51.710472222,"lon":46.184805556,"frequency":"113.0 МГц","showOnMap":false,"showInPlace":false,"ident":"РК / RK","frequencyMHz":113.0,"dmeAntennaPoint":null,"source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","coordinateSystem":"ПЗ-90.11","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"krasny-kut-bprm","name":"Красный Кут БПРМ (Б)","type":"NDB","role":"BPRM","runway":null,"ident":"Б","frequencyKHz":275,"showOnMap":false,"showInPlace":false,"lat":50.949083333,"lon":46.936555556,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"gagarin-ndb-gr","name":"Гагарин ОПРС (ГР)","type":"NDB","role":"OPRS","runway":null,"ident":"ГР / GR","frequencyKHz":479,"showOnMap":false,"showInPlace":false,"lat":51.713333333,"lon":46.140416667,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","region":"Саратов (Гагарин)","hoursOfOperation":"H24"}],"aipCommunications":{"gagarin":[{"service":"Подход","frequencyMHz":121.625},{"service":"Круг","frequencyMHz":130.3},{"service":"Старт","frequencyMHz":122.85},{"service":"Руление","frequencyMHz":119.0},{"service":"АТИС","frequencyMHz":121.775,"language":"ru"},{"service":"АТИС","frequencyMHz":123.375,"language":"en"},{"service":"Транзит","frequencyMHz":126.775},{"service":"Аварийная","frequencyMHz":121.5},{"service":"Резервная","frequencyMHz":129.0}]},"landingAids":[{"airportId":"gagarin","type":"ILS-LOC","runway":"08","ident":"ИТВ / ITW","frequencyMHz":108.55,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"ILS-GP","runway":"08","frequencyMHz":329.75,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"DME","runway":"08","ident":"ИТВ / ITW","dmeChannel":"22Y","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"ILS-LOC","runway":"26","ident":"ИТЛ / ITL","frequencyMHz":108.75,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"ILS-GP","runway":"26","frequencyMHz":330.35,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"DME","runway":"26","ident":"ИТЛ / ITL","dmeChannel":"24Y","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false}]}</script>
+<script id="naebaciaEmbeddedProfile" type="application/json">{"id":"krasny-kut","name":"Красный Кут","status":"aip-excerpt-supplied-not-current-verified","dataNotice":"Точки КТА, ДПРМ и БПРМ по присланным выдержкам АИП УВСК AD 2.2/2.19. Остальные учебные маршруты, точки, зоны и маяки остаются историческими. Действующий AIRAC/NOTAM не проверен; не использовать как основной источник навигации.","revision":"2026-12-01-v1.66-A1-A2-A3","magneticDeclinationDeg":11,"airfield":{"name":"Красный Кут","kta":{"lat":50.960555556,"lon":46.945555556},"dprm":{"lat":50.927333333,"lon":46.919},"initialCenter":[51.1,46.7],"initialZoom":10,"radio":{"tower":{"name":"Красный Кут Вышка","frequencyMHz":127.8,"display":"127.800 МГц","verification":"tower-confirmed-secondary-source"},"atis":{"name":"Красный Кут АТИС","frequencyMHz":122.7,"display":"122.700 МГц","verification":"provided-by-user-unverified"}},"referencePoint":{"lat":50.960555556,"lon":46.945555556},"elevationM":59,"icao":"UWSK","coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2024,"annualChangeMinutesEast":5.5,"note":"Справочное значение АИП. В приложении не применяется автоматически."}},"stations":[{"name":"Красный Кут ДПРМ (БФ)","lat":50.927333333,"lon":46.919,"freq":"1155 кГц","type":"NDB","color":"blue","ident":"БФ"},{"name":"Ямское","lat":50.9683333,"lon":47.2205556,"freq":"1245 кГц","type":"NDB","color":"red"},{"name":"Комсомольское","lat":50.8,"lon":47.0477778,"freq":"310 кГц","type":"NDB","color":"orange"},{"name":"Красноармейск","lat":51.0313889,"lon":45.6444444,"freq":"932 кГц","type":"NDB","color":"green"},{"name":"Гагарин VOR/DME (RK)","lat":51.710472222,"lon":46.184805556,"freq":"113.0 МГц","type":"VOR","color":"purple","ident":"РК / RK"}],"vorIndex":4,"routes":{"A1":{"name":"А1","color":"#6d59d9","altitudeFt":3500,"sourceNote":"Учебная таблица пользователя, 30.11.2026; общие ППМ из А4/А5","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"Луговское","lat":50.6327778,"lon":46.4763889},{"name":"Орошаемый","lat":50.5527778,"lon":47.165},{"name":"Мироновка","lat":50.7518,"lon":47.4532},{"name":"н.п. Орлов Гай","lat":50.9305556,"lon":48.1902778},{"name":"н.п. Солнечный","lat":51.1727778,"lon":47.925},{"name":"н.п. Ямское (ОПРС)","lat":50.9683333,"lon":47.2205556},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"A2":{"name":"А2","color":"#17a67a","altitudeFt":3500,"sourceNote":"Обратный А1; общие ППМ из А4/А5","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"н.п. Ямское (ОПРС)","lat":50.9683333,"lon":47.2205556},{"name":"н.п. Солнечный","lat":51.1727778,"lon":47.925},{"name":"н.п. Орлов Гай","lat":50.9305556,"lon":48.1902778},{"name":"Мироновка","lat":50.7518,"lon":47.4532},{"name":"Орошаемый","lat":50.5527778,"lon":47.165},{"name":"Луговское","lat":50.6327778,"lon":46.4763889},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"A3":{"name":"А3","color":"#d78322","altitudeFt":1700,"sourceNote":"Учебная таблица и фрагменты карты пользователя; координаты точек по c/b на карте","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"н.п. Горецкое (GOREC)","lat":51.0,"lon":46.791666666666664},{"name":"н.п. Красный Октябрь (OKTYB)","lat":51.08833333333334,"lon":46.725},{"name":"н.п. Ровное (ROVNO)","lat":50.77222222222222,"lon":46.05833333333333},{"name":"н.п. Циково (ZIKOV)","lat":50.65333333333333,"lon":46.181666666666665},{"name":"н.п. Культура (KULTA)","lat":50.82833333333333,"lon":46.585},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"A4":{"name":"А4","color":"#c80","points":[{"name":"Комсомольское (ДПРМ)","lat":50.8,"lon":47.0477778},{"name":"Луговское","lat":50.6327778,"lon":46.4763889},{"name":"Орошаемый","lat":50.5527778,"lon":47.165},{"name":"Мироновка","lat":50.7518,"lon":47.4532},{"name":"Комсомольское (ДПРМ)","lat":50.8,"lon":47.0477778}]},"A5":{"name":"А5","color":"#08c","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"н.п. Ямское (ОПРС)","lat":50.9683333,"lon":47.2205556},{"name":"н.п. Трудовик","lat":50.7777778,"lon":47.7116667},{"name":"н.п. Орлов Гай","lat":50.9305556,"lon":48.1902778},{"name":"н.п. Солнечный","lat":51.1727778,"lon":47.925},{"name":"н.п. Ямское (ОПРС)","lat":50.9683333,"lon":47.2205556},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"LOCAL":{"name":"Местный","color":"#a0a","points":[{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919},{"name":"Ямское ОПРС","lat":50.9683333,"lon":47.2205556},{"name":"Новотулка","lat":50.83275914828956,"lon":47.5577480772517},{"name":"Мироновка","lat":50.7518,"lon":47.4532},{"name":"Комсомольское","lat":50.8,"lon":47.0477778},{"name":"Дьяковка","lat":50.72059455885705,"lon":46.78232837723893},{"name":"Кирово","lat":50.80502894486692,"lon":46.70056913229126},{"name":"Красный Кут ДПРМ","lat":50.9273333,"lon":46.919}]},"GAGARIN_FWD":{"name":"Гагарин (туда)","color":"#e33","points":[{"name":"UWSK (ДПРМ)","lat":50.9273333,"lon":46.919},{"name":"тр. Зорино","lat":51.1167,"lon":46.9667},{"name":"Мечетное","lat":51.4333,"lon":47.0167},{"name":"OKLAL","lat":51.7988,"lon":46.9272},{"name":"MAKEM","lat":51.8145,"lon":46.397},{"name":"UWSG (Гагарин)","lat":51.7127778,"lon":46.1711111}]},"GAGARIN_BACK":{"name":"Гагарин (обратно)","color":"#e6a","points":[{"name":"UWSG (Гагарин)","lat":51.7127778,"lon":46.1711111},{"name":"MAKEM","lat":51.8145,"lon":46.397},{"name":"OKLAL","lat":51.7988,"lon":46.9272},{"name":"Мечетное","lat":51.4333,"lon":47.0167},{"name":"тр. Зорино","lat":51.1167,"lon":46.9667},{"name":"UWSK (ДПРМ)","lat":50.9273333,"lon":46.919}]}},"zones":[{"id":"ПЗ №1","name":"пруд Орлов","lat":51.08667,"lon":47.055,"zmpu":17,"s":16},{"id":"ПЗ №2","name":"с.з. н.п. Рудня 2 км","lat":51.01667,"lon":47.07167,"zmpu":44,"s":11},{"id":"ПЗ №3","name":"юж. развилки ж.д. 3 км","lat":50.90167,"lon":46.98833,"zmpu":145,"s":7},{"id":"ПЗ №4","name":"н.п. Усатово","lat":50.8,"lon":46.9,"zmpu":179,"s":18},{"id":"ПЗ №5","name":"юж. н.п. Чкалово","lat":50.6705,"lon":47.04,"zmpu":157,"s":33},{"id":"ПЗ №6","name":"с.в. ж/д ст. Тимофеево","lat":50.825,"lon":47.06667,"zmpu":139,"s":17},{"id":"ПЗ №7","name":"н.п. Журавлевка","lat":50.88333,"lon":47.16667,"zmpu":108,"s":18},{"id":"ПЗ №8","name":"н.п. Первое Мая","lat":50.86667,"lon":47.33333,"zmpu":100,"s":29},{"id":"ПЗ №9","name":"с.з. н.п. Придорожное","lat":51.02,"lon":47.23333,"zmpu":61,"s":21}],"sectors":[{"id":"ЗПП №1","name":"н.п. Мухино","lat":51.05833,"lon":46.905,"zmpu":345,"s":16},{"id":"ЗПП №2","name":"н.п. Первомайское","lat":50.93333,"lon":46.7,"zmpu":262,"s":15},{"id":"ЗПП №3","name":"н.п. Лепехинка","lat":50.675,"lon":46.87333,"zmpu":176,"s":29},{"id":"ЗПП №4","name":"н.п. Доронкин","lat":50.71667,"lon":47.23333,"zmpu":125,"s":32},{"id":"ЗПП №5","name":"пр. Таловский","lat":50.93333,"lon":47.5,"zmpu":78,"s":41},{"id":"ЗПП №6","name":"пр. Новый","lat":51.09167,"lon":47.4,"zmpu":50,"s":38}],"circleModel":"krasny-kut-v1.58","airfields":[{"id":"uwsk","name":"Красный Кут","icao":"UWSK","referencePoint":{"lat":50.960555556,"lon":46.945555556},"showOnMap":true,"showInPlace":false,"symbol":"red-star","radio":{"tower":{"name":"Красный Кут Вышка","frequencyMHz":127.8,"display":"127.800 МГц","verification":"tower-confirmed-secondary-source"},"atis":{"name":"Красный Кут АТИС","frequencyMHz":122.7,"display":"122.700 МГц","verification":"provided-by-user-unverified"}},"notice":"Справочные данные: КТА и частоты уточняйте по действующему АИП/NOTAM.","elevationM":59,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2024,"annualChangeMinutesEast":5.5,"note":"Справочное значение АИП. В приложении не применяется автоматически."}},{"id":"gagarin","name":"Саратов (Гагарин)","icao":"UWSG","referencePoint":{"lat":51.712777778,"lon":46.171111111},"showOnMap":false,"showInPlace":false,"elevationM":32,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2023,"annualChangeMinutesEast":5.8,"note":"Справочное значение АИП. В приложении не применяется автоматически."}}],"navigationAids":[{"id":"krasny-kut-station-1","name":"Красный Кут ДПРМ (БФ)","type":"NDB","lat":50.927333333,"lon":46.919,"frequency":"1155 кГц","showOnMap":false,"showInPlace":true,"ident":"БФ","role":"DPRM","frequencyKHz":1155,"source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","coordinateSystem":"ПЗ-90.11","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"krasny-kut-station-2","name":"Ямское","type":"NDB","lat":50.9683333,"lon":47.2205556,"frequency":"1245 кГц","showOnMap":false,"showInPlace":true},{"id":"krasny-kut-station-3","name":"Комсомольское","type":"NDB","lat":50.8,"lon":47.0477778,"frequency":"310 кГц","showOnMap":false,"showInPlace":true},{"id":"krasny-kut-station-4","name":"Красноармейск","type":"NDB","lat":51.0313889,"lon":45.6444444,"frequency":"932 кГц","showOnMap":false,"showInPlace":true},{"id":"krasny-kut-station-5","name":"Гагарин DVOR/DME (RK)","type":"VOR/DME","lat":51.710472222,"lon":46.184805556,"frequency":"113.0 МГц","showOnMap":false,"showInPlace":false,"ident":"РК / RK","frequencyMHz":113.0,"dmeAntennaPoint":null,"source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","coordinateSystem":"ПЗ-90.11","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"krasny-kut-bprm","name":"Красный Кут БПРМ (Б)","type":"NDB","role":"BPRM","runway":null,"ident":"Б","frequencyKHz":275,"showOnMap":false,"showInPlace":false,"lat":50.949083333,"lon":46.936555556,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"gagarin-ndb-gr","name":"Гагарин ОПРС (ГР)","type":"NDB","role":"OPRS","runway":null,"ident":"ГР / GR","frequencyKHz":479,"showOnMap":false,"showInPlace":false,"lat":51.713333333,"lon":46.140416667,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","region":"Саратов (Гагарин)","hoursOfOperation":"H24"}],"aipCommunications":{"gagarin":[{"service":"Подход","frequencyMHz":121.625},{"service":"Круг","frequencyMHz":130.3},{"service":"Старт","frequencyMHz":122.85},{"service":"Руление","frequencyMHz":119.0},{"service":"АТИС","frequencyMHz":121.775,"language":"ru"},{"service":"АТИС","frequencyMHz":123.375,"language":"en"},{"service":"Транзит","frequencyMHz":126.775},{"service":"Аварийная","frequencyMHz":121.5},{"service":"Резервная","frequencyMHz":129.0}]},"landingAids":[{"airportId":"gagarin","type":"ILS-LOC","runway":"08","ident":"ИТВ / ITW","frequencyMHz":108.55,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"ILS-GP","runway":"08","frequencyMHz":329.75,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"DME","runway":"08","ident":"ИТВ / ITW","dmeChannel":"22Y","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"ILS-LOC","runway":"26","ident":"ИТЛ / ITL","frequencyMHz":108.75,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"ILS-GP","runway":"26","frequencyMHz":330.35,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"gagarin","type":"DME","runway":"26","ident":"ИТЛ / ITL","dmeChannel":"24Y","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false}]}</script>
 <!-- Аварийная копия программной логики: позволяет запускаться даже если app.js не загрузился.
      В штатном режиме выполняется внешний app.js из того же репозитория. -->
 <script id="naebaciaEmbeddedSaintPetersburg" type="application/json">{"id":"saint-petersburg","name":"Санкт-Петербург","status":"aip-excerpt-supplied-not-current-verified","active":false,"dataNotice":"КТА и НРТС Пулково/Левашово уточнены по предоставленным таблицам АИП AD 2.2/2.19. Ранее перепутанные ВПП исправлены по позывным. Актуальность AIRAC/NOTAM не проверена.","airfields":[{"id":"pulkovo","name":"Пулково","referencePoint":{"lat":59.800277778,"lon":30.2625},"showOnMap":true,"showInPlace":false,"symbol":"red-star","icao":"ULLI","elevationM":24,"geoidUndulationM":17,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":11,"sourceYear":2018,"annualChangeMinutesEast":10.5,"note":"Справочное значение АИП. В приложении не применяется автоматически."}},{"id":"levashovo","name":"Левашово","referencePoint":{"lat":60.087222222,"lon":30.188888889},"showOnMap":true,"showInPlace":false,"symbol":"red-star","icao":"ULLA","elevationM":22,"geoidUndulationM":17,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","aipMagneticVariationReference":{"degreesEast":12,"sourceYear":2023,"annualChangeMinutesEast":11,"note":"Справочное значение АИП. В приложении не применяется автоматически."}}],"navigationAids":[{"id":"pulkovo-vor-spb","name":"Пулково DVOR/DME (СПБ)","type":"VOR/DME","ident":"СПБ / SPB","frequencyMHz":113.4,"dmeChannel":"81X","lat":59.806888889,"lon":30.274638889,"dmeAntennaPoint":{"lat":59.806972222,"lon":30.274722222},"showOnMap":false,"showInPlace":false,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"pulkovo-dprm-10r","name":"Пулково ДПРМ 10R (ПК)","type":"NDB","role":"DPRM","runway":"10R","ident":"ПК / PK","frequencyKHz":342,"showOnMap":false,"showInPlace":false,"lat":59.810277778,"lon":30.148361111,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-bprm-10r","name":"Пулково БПРМ 10R (К)","type":"NDB","role":"BPRM","runway":"10R","ident":"К / K","frequencyKHz":700,"showOnMap":false,"showInPlace":false,"lat":59.802583333,"lon":30.200388889,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-dprm-28l","name":"Пулково ДПРМ 28L (ПО)","type":"NDB","role":"DPRM","runway":"28L","ident":"ПО / PO","frequencyKHz":277,"showOnMap":false,"showInPlace":false,"lat":59.780694444,"lon":30.347583333,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-bprm-28l","name":"Пулково БПРМ 28L (О)","type":"NDB","role":"BPRM","runway":"28L","ident":"О / O","frequencyKHz":572,"showOnMap":false,"showInPlace":false,"lat":59.787833333,"lon":30.29975,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-dprm-10l","name":"Пулково ДПРМ 10L (ПУ)","type":"NDB","role":"DPRM","runway":"10L","ident":"ПУ / PU","frequencyKHz":326,"showOnMap":false,"showInPlace":false,"lat":59.820583333,"lon":30.171527778,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-bprm-10l","name":"Пулково БПРМ 10L (У)","type":"NDB","role":"BPRM","runway":"10L","ident":"У / U","frequencyKHz":625,"showOnMap":false,"showInPlace":false,"lat":59.812444444,"lon":30.226861111,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-dprm-28r","name":"Пулково ДПРМ 28R (ПЛ)","type":"NDB","role":"DPRM","runway":"28R","ident":"ПЛ / PL","frequencyKHz":525,"showOnMap":false,"showInPlace":false,"lat":59.790972222,"lon":30.372027778,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"pulkovo-bprm-28r","name":"Пулково БПРМ 28R (Л)","type":"NDB","role":"BPRM","runway":"28R","ident":"Л / L","frequencyKHz":960,"showOnMap":false,"showInPlace":false,"lat":59.798694444,"lon":30.32025,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"O/R"},{"id":"levashovo-bprm-08","name":"Левашово БПРМ 08 (П)","type":"NDB","role":"BPRM","runway":"08","ident":"П","frequencyKHz":785,"showOnMap":false,"showInPlace":false,"lat":60.086305556,"lon":30.148861111,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"H24"},{"id":"levashovo-dprm-26","name":"Левашово ДПРМ 26 (МА)","type":"NDB","role":"DPRM","runway":"26","ident":"МА","frequencyKHz":387,"showOnMap":false,"showInPlace":false,"lat":60.090027778,"lon":30.286166667,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"H24"},{"id":"levashovo-bprm-26","name":"Левашово БПРМ 26 (М)","type":"NDB","role":"BPRM","runway":"26","ident":"М","frequencyKHz":785,"showOnMap":false,"showInPlace":false,"lat":60.088444444,"lon":30.232194444,"coordinatesAvailable":true,"coordinateSystem":"ПЗ-90.11","source":"АИП: выдержка AD 2.2/2.19, предоставлена пользователем 22.11.2026; статус действующего AIRAC/NOTAM не проверен","operationalStatus":"requires-current-AIP-NOTAM-check","hoursOfOperation":"H24"}],"routes":[],"zones":[],"sectors":[],"approachInfo":[{"airportId":"pulkovo","runways":["10R"],"landingCourseDeg":100,"navigationAidsIds":["pulkovo-dprm-10r","pulkovo-bprm-10r"]},{"airportId":"pulkovo","runways":["10L"],"landingCourseDeg":100,"navigationAidsIds":["pulkovo-dprm-10l","pulkovo-bprm-10l"]},{"airportId":"pulkovo","runways":["28L"],"landingCourseDeg":280,"navigationAidsIds":["pulkovo-dprm-28l","pulkovo-bprm-28l"]},{"airportId":"pulkovo","runways":["28R"],"landingCourseDeg":280,"navigationAidsIds":["pulkovo-dprm-28r","pulkovo-bprm-28r"]},{"airportId":"levashovo","runways":["08"],"landingCourseDeg":75,"navigationAidsIds":["levashovo-bprm-08"]},{"airportId":"levashovo","runways":["26"],"landingCourseDeg":255,"navigationAidsIds":["levashovo-dprm-26","levashovo-bprm-26"]}],"communications":{"pulkovo":[{"service":"Радар","frequencyMHz":120.3},{"service":"Вышка ВПП 10R/28L","frequencyMHz":118.7},{"service":"Вышка ВПП 10L/28R","frequencyMHz":118.1},{"service":"Вышка VFR","frequencyMHz":133.5},{"service":"Руление","frequencyMHz":121.7},{"service":"Деливери","frequencyMHz":121.9},{"service":"АТИС","frequencyMHz":127.4,"language":"ru"},{"service":"АТИС","frequencyMHz":127.3,"language":"en"},{"service":"Транзит","frequencyMHz":131.8},{"service":"Перрон","frequencyMHz":120.9},{"service":"Рампа","frequencyMHz":119.0},{"service":"Аварийная","frequencyMHz":121.5},{"service":"Резервная","frequencyMHz":128.0},{"service":"Резервная","frequencyMHz":129.0},{"service":"Резервная","frequencyMHz":124.0},{"service":"Аварийно-спасательная","frequencyMHz":123.1},{"service":"ARINC","frequencyMHz":131.825},{"service":"SITA","frequencyMHz":131.725}],"levashovo":[]},"landingAids":[{"airportId":"levashovo","type":"DME","ident":"СРФ / SRF","frequencyMHz":112.6,"dmeChannel":"73X","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"ILS-LOC","runway":"08","ident":"ИЛВ / ILW","frequencyMHz":111.55,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"ILS-GP","runway":"08","frequencyMHz":332.75,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"DME","runway":"08","ident":"ИЛВ / ILW","dmeChannel":"52Y","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"ILS-LOC","runway":"26","ident":"ИЛО / ILO","frequencyMHz":110.1,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"ILS-GP","runway":"26","frequencyMHz":334.4,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"DME","runway":"26","ident":"ИЛО / ILO","dmeChannel":"38X","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"GBAS","ident":"ULLA","frequencyMHz":112.325,"dmeChannel":"22228","scope":"SID/STAR RNAV","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"GLS","runway":"08","ident":"G08A","dmeChannel":"20584","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"levashovo","type":"GLS","runway":"26","ident":"G26A","dmeChannel":"20995","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"GBAS","ident":"ULLI","frequencyMHz":114.35,"dmeChannel":"22309","scope":"SID/STAR RNAV","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"GLS","runway":"10R","ident":"G10A","dmeChannel":"20665","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"GLS","runway":"28L","ident":"G28A","dmeChannel":"21076","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"GLS","runway":"10L","ident":"G10B","dmeChannel":"21487","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"GLS","runway":"28R","ident":"G28B","dmeChannel":"21898","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-LOC","runway":"10R","ident":"ИРК / IRK","frequencyMHz":111.9,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-GP","runway":"10R","frequencyMHz":331.1,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"DME","runway":"10R","ident":"ИРК / IRK","dmeChannel":"56X","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-LOC","runway":"28L","ident":"ИПО / IPO","frequencyMHz":108.9,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-GP","runway":"28L","frequencyMHz":329.3,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"DME","runway":"28L","ident":"ИПО / IPO","dmeChannel":"26X","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-LOC","runway":"10L","ident":"ИПУ / IPU","frequencyMHz":110.5,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-GP","runway":"10L","frequencyMHz":329.6,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"DME","runway":"10L","ident":"ИПУ / IPU","dmeChannel":"42X","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-LOC","runway":"28R","ident":"ИПЛ / IPL","frequencyMHz":111.3,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"ILS-GP","runway":"28R","frequencyMHz":332.3,"source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false},{"airportId":"pulkovo","type":"DME","runway":"28R","ident":"ИПЛ / IPL","dmeChannel":"50X","source":"Выдержка АИП, предоставлена пользователем 22.11.2026; проверить актуальный AIRAC/NOTAM","showInNavaidCatalog":false}]}</script>
@@ -1600,7 +1615,7 @@
 })(window);
 </script>
 <script id="naebaciaEmbeddedUlyanovsk" type="application/json">{"id":"ulyanovsk","name":"Ульяновск","active":false,"status":"aip-excerpt-supplied-not-current-verified","dataNotice":"УВЛЛ UWLL, предоставленные выдержки AIP AD 2.2/2.18/2.19. Проверяйте актуальные AIP/NOTAM.","airfields":[{"id":"ulyanovsk","name":"Ульяновск (Баратаевка)","icao":"UWLL","referencePoint":{"lat":54.27111111111111,"lon":48.22666666666667},"elevationM":137,"showOnMap":true,"showInPlace":false,"coordinateSystem":"ПЗ-90.02","aipMagneticVariationReference":{"degreesEast":13,"sourceYear":2019,"note":"Справочно, не применять автоматически"},"source":"Предоставленный АИП UWLL AD 2.2"}],"navigationAids":[{"id":"uwll-vor-bmk","name":"Ульяновск VOR/DME (БМК)","type":"VOR","ident":"БМК","frequencyMHz":113.4,"frequencyKHz":null,"lat":54.262972222222224,"lon":48.225500000000004,"role":"VOR/DME","coordinateSystem":"ПЗ-90.02","source":"Предоставленный AIP AD 2.19; статус не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"uwll-oprm-02-m","name":"Ульяновск ОПРМ 02 (М)","type":"NDB","ident":"М","frequencyMHz":null,"frequencyKHz":680,"lat":54.25080555555556,"lon":48.204750000000004,"role":"OPRM","coordinateSystem":"ПЗ-90.02","source":"Предоставленный AIP AD 2.19; статус не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"uwll-dprm-20-ls","name":"Ульяновск ДПРМ 20 (ЛС)","type":"NDB","ident":"ЛС","frequencyMHz":null,"frequencyKHz":332,"lat":54.313138888888886,"lon":48.27180555555555,"role":"DPRM","coordinateSystem":"ПЗ-90.02","source":"Предоставленный AIP AD 2.19; статус не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"},{"id":"uwll-bprm-20-l","name":"Ульяновск БПРМ 20 (Л)","type":"NDB","ident":"Л","frequencyMHz":null,"frequencyKHz":680,"lat":54.29,"lon":48.246972222222226,"role":"BPRM","coordinateSystem":"ПЗ-90.02","source":"Предоставленный AIP AD 2.19; статус не проверен","operationalStatus":"requires-current-AIP-NOTAM-check"}],"routes":{},"zones":[],"sectors":[],"communications":[{"service":"Ульяновск-Подход","frequencyMHz":127.3},{"service":"Ульяновск-Круг","frequencyMHz":120.8},{"service":"Ульяновск-Старт","frequencyMHz":120.4}],"landingAids":[{"runway":"02","locIdent":"IMR","locFrequencyMHz":110.3,"gpFrequencyMHz":335.0,"dmeChannel":"40X"},{"runway":"20","locIdent":"ILS","locFrequencyMHz":111.3,"gpFrequencyMHz":332.3,"dmeChannel":"50X"}]}</script>
-<script id="naebaciaEmbeddedApp" type="text/plain">/* НАЕБАЦИЯ v1.65. Исходная навигационная логика v1.58 сохранена. */
+<script id="naebaciaEmbeddedApp" type="text/plain">/* НАЕБАЦИЯ v1.66. Исходная навигационная логика v1.58 сохранена. */
 // === КОНЕЦ БЛОКА 10 ===
 
 // === БЛОК 11: CONFIG ===
@@ -1747,7 +1762,7 @@ function exportNaebaciaBackup() {
     }
     // При переполнении localStorage сохраняем ещё и последнюю копию журнала из памяти.
     if (rtFlightLog) storage[FLIGHT_LOG_KEY]=JSON.stringify(rtFlightLog);
-    const obj={format:'naebacia-local-backup',version:1,appVersion:'1.65',
+    const obj={format:'naebacia-local-backup',version:1,appVersion:'1.66',
       exportedAt:new Date().toISOString(),storage};
     const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob);
@@ -2066,6 +2081,7 @@ function setActiveRegion(value){
   const instrumentRow=instrumentZones?.closest('.route-toggle');if(instrumentRow)instrumentRow.hidden=!isSasovo;
   const secRow=sectors?.closest('.route-toggle');if(secRow)secRow.hidden=!isKrasny;
   const areaHeading=document.getElementById('regionalAreasHeading');if(areaHeading)areaHeading.textContent=isSasovo?'Зоны Сасово':isKrasny?'Зоны и секторы':'Региональные зоны';
+  const areaBox=zones?.closest('.areas-box');if(areaBox)areaBox.hidden=!(isKrasny||isSasovo);
   const circBox=circle?.closest('.circle-box');if(circBox)circBox.hidden=!isKrasny;
   const status=document.getElementById('regionStatus');
   if(status)status.textContent=isSasovo?'Сасово 2: маршруты №453–462 и Пителино, пилотажные зоны №1–8, зоны полётов по приборам №9–14. Секторов и круга нет.':
@@ -3144,7 +3160,7 @@ function changeNavaidDirection(id,value){
   }
   navaidDirections[id]=value;
   const idx=PRESET.indexOf(a),label=document.getElementById('stationBrgLabel'+(idx+1));
-  if(label)label.textContent=(navaidIsVor(a)?(value==='to'?'Курс НА':'Радиал ОТ'):(value==='mps'?'МПС':'МПР'))+':';
+  if(label)label.textContent=(navaidIsVor(a)?'Радиал':(value==='mps'?'МПС':'МПР'))+':';
   const button=document.getElementById('navaidMode'+(idx+1));
   if(button){button.textContent=navaidIsVor(a)?(value==='to'?'НА':'ОТ'):(value==='mps'?'МПС':'МПР');
     button.setAttribute('aria-label','Режим '+button.textContent+'. Нажмите для смены направления');}
@@ -3202,7 +3218,7 @@ function syncWorkingNavaids(keepInputs=true){
     }
     const mode=stationDirection(a);
     const direction='<button type="button" class="navaid-cycle-button" id="navaidMode'+num+'" aria-label="Режим направления. Нажмите для смены" title="Переключить направление одним нажатием" onclick="toggleNavaidDirection(\''+a.id+'\')">'+(vor?(mode==='to'?'НА':'ОТ'):(mode==='mps'?'МПС':'МПР'))+'</button>';
-    const input='<div class="row"><label id="stationBrgLabel'+num+'">'+(vor?(mode==='to'?'Курс НА':'Радиал ОТ'):(mode==='mps'?'МПС':'МПР'))+':</label> <input id="brg'+num+'" value="'+safeText(previous.brg||'')+'" placeholder="—" inputmode="numeric" oninput="preview()"> ° '+direction+'</div>';
+    const input='<div class="row"><label id="stationBrgLabel'+num+'">'+(vor?'Радиал':(mode==='mps'?'МПС':'МПР'))+':</label> <input id="brg'+num+'" value="'+safeText(previous.brg||'')+'" placeholder="—" inputmode="numeric" oninput="preview()"> ° '+direction+'</div>';
     const unit=navaidDistanceUnits[a.id]||'km';
     const dme=vor&&a.sourceType!=='DVOR'?'<div class="row"><label>Дальность:</label> <input id="vorDist'+num+'" value="'+safeText(previous.dist||'')+'" placeholder="—" inputmode="decimal" oninput="preview()"> <button type="button" class="navaid-cycle-button" id="navaidUnit'+num+'" aria-label="Единицы дальности. Нажмите для переключения" title="км / морские мили — одним нажатием" onclick="toggleNavaidDistanceUnit(\''+a.id+'\')">'+(unit==='nm'?'NM':'км')+'</button></div>':'';
     return '<div class="oprs navaid-work-block'+(vor?' vor':'')+'" id="block'+num+'">'+title+input+dme+'<div class="calc-line" id="calc'+num+'"></div></div>';
@@ -3385,6 +3401,7 @@ function buildRouteSegmentPopup(routeKey, idx) {
   const zmpu = norm360(trueBearing(A, B) - decl);
 
   let html = '<b>' + route.name + '</b><br>';
+  if(Number.isFinite(route.altitudeFt))html += '<small>Учебная высота по таблице: '+route.altitudeFt+' ft</small><br>';
   html += A.name + ' → ' + B.name + '<br>';
   html += 'Длина участка: <b>' + segLen.toFixed(2) + ' км</b><br>';
   html += '<b>ЗМПУ:</b> <span style="color:#2a7"><b>' + zmpu.toFixed(0) + '°</b></span>';
@@ -3432,6 +3449,7 @@ function buildRoutePointPopup(routeKey, idx, allIndices) {
   const pt = route.points[idx];
 
   let html = '<b>' + route.name + '</b><br>';
+  if(Number.isFinite(route.altitudeFt))html += '<small>Учебная высота по таблице: '+route.altitudeFt+' ft</small><br>';
   html += 'Точка ' + (idx + 1) + ': <b>' + pt.name + '</b>';
 
   if (allIndices && allIndices.length > 1) {
@@ -3945,7 +3963,7 @@ function preview(){
     const v=input.value.trim(), num=Number(v.replace(',','.'));
     if(!v||!Number.isFinite(num)){el.innerHTML='';return;}
     const ips=stationBearingFromInput(a,num);
-    const mode=stationDirection(a);const label=navaidIsVor(a)?(mode==='to'?'Курс НА':'Радиал ОТ'):(mode==='mps'?'МПС':'МПР');
+    const mode=stationDirection(a);const label=navaidIsVor(a)?'Радиал':(mode==='mps'?'МПС':'МПР');
     el.innerHTML=label+' '+num.toFixed(0)+'° → <b>ИПС '+ips.toFixed(0)+'°</b>';
   });
 }
@@ -4469,10 +4487,23 @@ async function naebaciaCopyPopupCoords(lat,lon) {
     showMapContextNotice('Координаты скопированы: '+txt);
   } catch(e) { prompt('Скопируйте координаты:',txt); }
 }
-// v1.65: две независимые draggable-точки, мультитач через отдельные pointerId.
+// v1.66: две независимые draggable-точки, мультитач через отдельные pointerId.
 let rulerActive=false,rulerPoints=null,rulerMarkers=[],rulerLine=null;
 let rulerUnit='km',rulerAngleMode='mag',rulerReversed=false;
 const rulerPointers=new Map();
+let rulerPriorInteractions=null;
+function rulerLockMapGestures(){
+  if(rulerPriorInteractions)return;
+  rulerPriorInteractions={dragging:map.dragging.enabled(),touchZoom:!!map.touchZoom?.enabled()};
+  map.dragging.disable();
+  if(map.touchZoom)map.touchZoom.disable();
+}
+function rulerUnlockMapGestures(){
+  const old=rulerPriorInteractions;rulerPriorInteractions=null;
+  if(!old)return;
+  if(old.dragging)map.dragging.enable();
+  if(old.touchZoom&&map.touchZoom)map.touchZoom.enable();
+}
 
 // Перемещаем только плашку линейки, за выделенный заголовок.
 // Каждое касание отслеживается по pointerId, чтобы не мешать мультитачу маркеров А/Б.
@@ -4525,7 +4556,7 @@ function toggleRuler(force){
   const widget=document.getElementById('rulerReadout');if(widget)widget.hidden=!enable;
   if(enable)initRulerWindowDrag();
   if(!enable){
-    rulerPointers.clear();map.dragging.enable();
+    rulerPointers.clear();rulerUnlockMapGestures();
     rulerMarkers.forEach(m=>map.removeLayer(m));rulerMarkers=[];
     if(rulerLine){map.removeLayer(rulerLine);rulerLine=null;}
     return;
@@ -4542,12 +4573,19 @@ function toggleRuler(force){
     rulerMarkers.push(m);
     const el=m.getElement();if(!el)continue;
     el.style.touchAction='none';
+    // Leaflet listens for touchstart on its map container. Stop that event on
+    // both draggable handles so a two-finger gesture cannot start touchZoom.
+    for(const evName of ['touchstart','touchmove'])el.addEventListener(evName,e=>{
+      if(e.cancelable)e.preventDefault();
+      e.stopPropagation();
+    },{passive:false});
     el.addEventListener('pointerdown',e=>{
       if(e.button!==0&&e.pointerType==='mouse')return;
       e.preventDefault();e.stopPropagation();
+      if(rulerPointers.has(e.pointerId))return;
+      rulerLockMapGestures();
       rulerPointers.set(e.pointerId,i);
       el.setPointerCapture?.(e.pointerId);
-      map.dragging.disable();
     });
     el.addEventListener('pointermove',e=>{
       if(rulerPointers.get(e.pointerId)!==i)return;
@@ -4558,7 +4596,7 @@ function toggleRuler(force){
     const stop=e=>{
       if(!rulerPointers.has(e.pointerId))return;
       rulerPointers.delete(e.pointerId);e.stopPropagation();
-      if(!rulerPointers.size)map.dragging.enable();
+      if(!rulerPointers.size)rulerUnlockMapGestures();
     };
     el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);
   }
@@ -6015,7 +6053,7 @@ function flightLogExportObject() {
   const toIso = t => Number.isFinite(Number(t)) ? new Date(Number(t)).toISOString() : null;
   return {
     format: 'naebacia-flight-log',
-    version: 3, appVersion: '1.65',
+    version: 3, appVersion: '1.66',
     source: 'browser-geolocation',
     createdAt: toIso(rtFlightLog.createdAt),
     exportedAt: new Date().toISOString(),
@@ -6595,7 +6633,7 @@ function calculate() {
     const dist=vor&&distInput?stationDistanceKm(a,i):null;
     sources.push({idx:i,type:vor?'VOR':'NDB',name:a.name,
       data:{lat:a.lat,lon:a.lon},ips:stationBearingFromInput(a,value),
-      inputLabel:(vor?(stationDirection(a)==='to'?'Курс НА ':'Радиал ОТ '):(stationDirection(a)==='mps'?'МПС ':'МПР '))+value.toFixed(0)+'°',color:a.color||'#2473b6',dist});
+      inputLabel:(vor?'Радиал ':(stationDirection(a)==='mps'?'МПС ':'МПР '))+value.toFixed(0)+'°',color:a.color||'#2473b6',dist});
   });
 
   const resultEl = document.getElementById('result');
@@ -6797,6 +6835,48 @@ function setSimTarget(which,raw){
 }
 function stepSimHeading(step){setSimTarget('heading',norm360(simTargetHeading+step));}
 function stepSimSpeed(step){setSimTarget('speed',simClamp(simTargetSpeed+step,0,400));}
+// Touch/pointer hold for ± SIM controls: no long-press text selection.
+let simHoldState=null;
+function stopSimButtonHold(){
+  if(!simHoldState)return;
+  clearTimeout(simHoldState.delay);clearInterval(simHoldState.interval);
+  simHoldState=null;
+}
+function initSimHoldButtons(){
+  const root=document.getElementById('simControls');if(!root)return;
+  root.querySelectorAll('button[data-sim-axis][data-sim-step]').forEach(btn=>{
+    const axis=btn.dataset.simAxis,step=Number(btn.dataset.simStep);
+    if(!['heading','speed'].includes(axis)||!Number.isFinite(step))return;
+    const once=()=>axis==='heading'?stepSimHeading(step):stepSimSpeed(step);
+    btn.addEventListener('contextmenu',e=>e.preventDefault());
+    btn.addEventListener('selectstart',e=>e.preventDefault());
+    btn.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      e.preventDefault();
+      stopSimButtonHold();
+      const state={id:e.pointerId,button:btn,start:Date.now(),delay:null,interval:null};
+      simHoldState=state;
+      try{btn.setPointerCapture(e.pointerId)}catch(_){}
+      once();
+      state.delay=setTimeout(()=>{
+        if(simHoldState!==state)return;
+        state.interval=setInterval(()=>{
+          if(simHoldState!==state)return;
+          const mult=Date.now()-state.start>=2500?3:1;
+          if(axis==='heading')stepSimHeading(step*mult);
+          else stepSimSpeed(step*mult);
+        },100);
+      },400);
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,e=>{
+      if(simHoldState?.id===e.pointerId)stopSimButtonHold();
+    });
+    btn.addEventListener('click',e=>{if(e.detail===0)once();else e.preventDefault();});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSimButtonHold()});
+  window.addEventListener('blur',stopSimButtonHold);
+}
+
 function editSimHeading(){
   const button=document.getElementById('simHeadingRead'),editor=document.getElementById('simHeadingEditor');
   if(!button||!editor)return;
@@ -7023,6 +7103,7 @@ setInterval(() => {
 loadMagneticDeclination();
 loadPreset();
 loadSimPreferences();
+initSimHoldButtons();
 updateAircraftSkinUI();
 loadTrack();
 loadTrackGps();
@@ -7187,7 +7268,7 @@ window.addEventListener('pagehide', () => saveFlightLog(true));
     await ensureLeaflet();
     await ensureMapRotation();
     statusMessage('Запуск НАЕБАЦИИ…');
-    try {await loadScript('./assets/aircraft/aircraft-skins.js?v=1.65-r1');}
+    try {await loadScript('./assets/aircraft/aircraft-skins.js?v=1.66-r1');}
     catch(error){console.warn('Силуэты не загрузились, встроенная копия:',error);executeBuiltInSkins();}
     if(window.NAEBACIA_SKINS && typeof window.NAEBACIA_SKINS.load==='function'){
       const result=await window.NAEBACIA_SKINS.load();
@@ -7206,7 +7287,7 @@ window.addEventListener('pagehide', () => saveFlightLog(true));
       reportWarning('Каталог ENR 4.1 не загрузился. Проверьте папку assets/data/ и сеть.');
     }
     try {
-      await loadScript('./app.js?v=1.65-r5-ruler');
+      await loadScript('./app.js?v=1.66-r1-winter');
     } catch (error) {
       console.warn('app.js недоступен, запускаем резервную копию из HTML:',error);
       executeBuiltInApp();
